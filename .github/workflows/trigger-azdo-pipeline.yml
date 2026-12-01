@@ -1,4 +1,4 @@
-name: Trigger Azure DevOps Frontend Pipeline
+name: Trigger Azure DevOps Pipeline
 
 on:
   pull_request:
@@ -11,8 +11,80 @@ on:
 jobs:
   trigger:
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true
-    uses: org-github/.github/.github/workflows/trigger-azdo-pipeline.yml@main
-    with:
-      pipelineId: ${{ fromJSON(vars.AZDO_PIPELINE_ID || '0') }}
-    secrets:
-      AZDO_PAT: ${{ secrets.AZDO_PAT }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Run Azure DevOps pipeline
+        env:
+          AZDO_PAT: ${{ secrets.AZDO_PAT }}
+          AZDO_PIPELINE_ID: ${{ vars.AZDO_PIPELINE_ID }}
+          TARGET_REPO: ${{ github.repository }}
+          TARGET_BRANCH: ${{ github.event.pull_request.base.ref || github.ref_name }}
+        run: |
+          set -eo pipefail
+
+          if [ -z "$AZDO_PAT" ]; then
+            echo "::error::Configure the AZDO_PAT repository secret."
+            exit 1
+          fi
+
+          if ! [[ "$AZDO_PIPELINE_ID" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::Configure AZDO_PIPELINE_ID as the numeric ID of the Azure DevOps pipeline."
+            exit 1
+          fi
+
+          if [ -z "$TARGET_REPO" ] || [ -z "$TARGET_BRANCH" ]; then
+            echo "::error::Could not resolve the repository or branch to build."
+            exit 1
+          fi
+
+          AUTH="$(printf ':%s' "$AZDO_PAT" | base64 -w0)"
+          echo "::add-mask::$AUTH"
+
+          PAYLOAD="$(jq -n \
+            --arg repo "$TARGET_REPO" \
+            --arg branch "$TARGET_BRANCH" \
+            '{templateParameters: {repoName: $repo, repoBranch: $branch}}')"
+          RESPONSE_FILE="$(mktemp)"
+          trap 'rm -f "$RESPONSE_FILE"' EXIT
+
+          URL="https://dev.azure.com/df-telepatia/ms-back-telepatia/_apis/pipelines/${AZDO_PIPELINE_ID}/runs?api-version=7.1-preview.1"
+          echo "Starting pipeline ${AZDO_PIPELINE_ID} for ${TARGET_REPO}@${TARGET_BRANCH}"
+
+          HTTP_CODE="$(curl -sS -o "$RESPONSE_FILE" -w '%{http_code}' \
+            --retry 3 --retry-delay 5 --retry-connrefused \
+            -X POST "$URL" \
+            -H "Authorization: Basic ${AUTH}" \
+            -H 'Content-Type: application/json' \
+            -d "$PAYLOAD")"
+
+          case "$HTTP_CODE" in
+            2*) ;;
+            401|403)
+              echo "::error::HTTP ${HTTP_CODE}: AZDO_PAT is invalid, expired, or lacks Build (Read & execute) scope."
+              exit 1 ;;
+            404)
+              echo "::error::HTTP 404: pipeline ${AZDO_PIPELINE_ID} was not found in df-telepatia/ms-back-telepatia."
+              exit 1 ;;
+            *)
+              echo "::error::HTTP ${HTTP_CODE} while starting the Azure DevOps pipeline."
+              cat "$RESPONSE_FILE"
+              exit 1 ;;
+          esac
+
+          RUN_ID="$(jq -r '.id // empty' "$RESPONSE_FILE")"
+          RUN_URL="$(jq -r '._links.web.href // empty' "$RESPONSE_FILE")"
+          if [ -z "$RUN_ID" ]; then
+            echo "::error::Azure DevOps accepted the request but did not return a run ID."
+            cat "$RESPONSE_FILE"
+            exit 1
+          fi
+
+          {
+            echo "### Azure DevOps"
+            echo
+            echo "- Pipeline: \`ms-back-telepatia\` #${AZDO_PIPELINE_ID}"
+            echo "- Repository: \`${TARGET_REPO}\` @ \`${TARGET_BRANCH}\`"
+            echo "- Run: ${RUN_URL:-run ${RUN_ID}}"
+          } >> "$GITHUB_STEP_SUMMARY"
