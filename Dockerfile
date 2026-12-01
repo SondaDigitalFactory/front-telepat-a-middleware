@@ -9,6 +9,6 @@ ENV PORT=3000
 ENV SERVICE_URL=http://ms-telepatia-middleware:8080
 EXPOSE 3000
 
-USER node
+USER 1000:1000
 
 CMD ["node", "server.mjs"]
