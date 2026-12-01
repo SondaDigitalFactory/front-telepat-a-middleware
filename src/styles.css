@@ -1,0 +1,378 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background: #eef2f7;
+  color: #1f2a37;
+  font: 14px/1.3 "Segoe UI", system-ui, sans-serif;
+}
+
+svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+i {
+  font-style: normal;
+  margin: 0 8px;
+  opacity: 0.5;
+}
+
+.page {
+  max-width: 1000px;
+  margin: 12px auto;
+  background: #f7f9fc;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(20, 40, 70, 0.12);
+  user-select: none;
+}
+
+/* Encabezado */
+.top {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 12px 16px;
+  background: #1d3b63;
+  color: #fff;
+}
+
+.brand {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  padding-right: 20px;
+  border-right: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.patient {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11px;
+}
+
+.patient strong {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.session {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: 11px;
+}
+
+.logout {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 20px;
+  border-left: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+/* Barra superior */
+.toolbar {
+  display: flex;
+  align-items: flex-end;
+  gap: 24px;
+  padding: 12px 16px 14px;
+  background: #fff;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field.grow {
+  flex: 1;
+  max-width: 230px;
+}
+
+.field label {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.radios {
+  display: flex;
+  gap: 14px;
+  font-size: 12px;
+}
+
+.radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid #8a94a3;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.dot.on {
+  border-color: #0e7a5f;
+  box-shadow: inset 0 0 0 3px #fff;
+  background: #0e7a5f;
+}
+
+.event {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.globe {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #7cc4f0, #1f6fb0 55%, #1a4d2e);
+}
+
+.select {
+  flex: 1 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid #cfd6df;
+  border-radius: 4px;
+  background: #fff;
+  font-size: 12px;
+}
+
+.actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Cuerpo */
+.body {
+  display: flex;
+  gap: 14px;
+  padding: 14px 12px 20px;
+}
+
+.side {
+  width: 214px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 4px;
+  box-shadow: 0 1px 2px rgba(20, 40, 70, 0.08);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-bottom: 1px solid #eef1f5;
+  border-left: 3px solid transparent;
+  font-size: 12.5px;
+}
+
+.item svg {
+  width: 14px;
+  height: 14px;
+  color: #6b7686;
+}
+
+.item.active {
+  border-left-color: #2b6cb0;
+  background: #edf3fb;
+  font-weight: 600;
+}
+
+.advance {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 12px;
+}
+
+.adv-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.acc {
+  background: #f1f4f8;
+  border: 1px solid #e0e6ee;
+  border-radius: 4px;
+}
+
+.acc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 14px;
+  font-weight: 600;
+}
+
+.acc.open {
+  background: #fff;
+}
+
+.acc.open .acc-head {
+  background: #e7f0fb;
+}
+
+.acc-body {
+  padding: 8px 14px 10px;
+}
+
+.textarea {
+  height: 70px;
+  padding: 8px;
+  border: 1px solid #d5dce5;
+  border-radius: 3px;
+  color: #8a94a3;
+  font-size: 12px;
+}
+
+.count {
+  margin-top: 4px;
+  text-align: right;
+  color: #6b7686;
+  font-size: 11px;
+}
+
+/* Botones visuales */
+.fbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 34px;
+  padding: 0 16px;
+  border: 1px solid #d5dce5;
+  border-radius: 4px;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.fbtn.outline {
+  border-color: #2b6cb0;
+  color: #1d4f8a;
+}
+
+.fbtn.disabled {
+  background: #eef1f5;
+  color: #a3acb9;
+}
+
+.fbtn.wide {
+  min-width: 148px;
+}
+
+.bottom {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px;
+  border-top: 1px solid #e2e8f0;
+  background: #f7f9fc;
+}
+
+.group {
+  display: flex;
+  gap: 10px;
+}
+
+/* Botón Telepatía (único funcional) */
+.tp-wrap {
+  position: relative;
+}
+
+.telepatia {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 42px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 4px;
+  background: #0e7a5f;
+  color: #fff;
+  font: 600 15px/1 "Segoe UI", system-ui, sans-serif;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(8, 60, 45, 0.25);
+}
+
+.telepatia svg {
+  width: 20px;
+  height: 20px;
+}
+
+.telepatia:hover {
+  background: #0c6a52;
+}
+
+.telepatia:active {
+  background: #0a5a46;
+}
+
+.telepatia:disabled {
+  opacity: 0.8;
+  cursor: progress;
+}
+
+.telepatia:focus-visible {
+  outline: 2px solid #1d3b63;
+  outline-offset: 2px;
+}
+
+.error {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin: 4px 0 0;
+  white-space: nowrap;
+  color: #9b2c2c;
+  font-size: 11px;
+}
