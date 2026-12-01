@@ -11,8 +11,8 @@ on:
 jobs:
   trigger:
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true
-    uses: org-github/.github/.github/workflows/trigger-azdo-pipeline.yml@main
+    uses: SondaDigitalFactory/.github/.github/workflows/trigger-azdo-pipeline.yml@main
     with:
-      pipelineId: ${{ fromJSON(vars.AZDO_PIPELINE_ID || '0') }}
+      pipelineId: ${{ fromJSON(vars.AZDO_PIPELINE_ID || '2') }}
     secrets:
       AZDO_PAT: ${{ secrets.AZDO_PAT }}
