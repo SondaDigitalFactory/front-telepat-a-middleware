@@ -18,7 +18,7 @@ jobs:
       - name: Run Azure DevOps pipeline
         env:
           AZDO_PAT: ${{ secrets.AZDO_PAT }}
-          AZDO_PIPELINE_ID: ${{ vars.AZDO_PIPELINE_ID }}
+          AZDO_PIPELINE_ID: '2'
           TARGET_REPO: ${{ github.repository }}
           TARGET_BRANCH: ${{ github.event.pull_request.base.ref || github.ref_name }}
         run: |
@@ -30,7 +30,7 @@ jobs:
           fi
 
           if ! [[ "$AZDO_PIPELINE_ID" =~ ^[1-9][0-9]*$ ]]; then
-            echo "::error::Configure AZDO_PIPELINE_ID as the numeric ID of the Azure DevOps pipeline."
+            echo "::error::The configured Azure DevOps pipeline ID must be numeric."
             exit 1
           fi
 
