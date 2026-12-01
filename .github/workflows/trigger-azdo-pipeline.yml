@@ -1,18 +1,16 @@
-name: Trigger Azure DevOps Frontend Pipeline
+name: Trigger Azure DevOps Pipeline
 
 on:
   pull_request:
     types: [closed]
     branches:
       - develop
-      - main
   workflow_dispatch:
 
 jobs:
   trigger:
+    # Un PR cerrado sin merge no debe construir nada; el dispatch manual sí.
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true
     uses: SondaDigitalFactory/.github/.github/workflows/trigger-azdo-pipeline.yml@main
-    with:
-      pipelineId: ${{ fromJSON(vars.AZDO_PIPELINE_ID || '2') }}
     secrets:
       AZDO_PAT: ${{ secrets.AZDO_PAT }}
