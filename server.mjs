@@ -111,6 +111,16 @@ function serveStatic(req, res) {
 
 const server = createServer(async (req, res) => {
   const urlPath = (req.url || '/').split('?')[0]
+
+  if (urlPath === '/health' && req.method === 'GET') {
+    res.writeHead(200, {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+    })
+    res.end(JSON.stringify({ status: 'ok' }))
+    return
+  }
+
   const apiPath = rewriteApiPath(urlPath)
 
   if (apiPath) {
