@@ -325,10 +325,6 @@ i {
 }
 
 /* Botón Telepatía (único funcional) */
-.tp-wrap {
-  position: relative;
-}
-
 .telepatia {
   display: inline-flex;
   align-items: center;
@@ -367,12 +363,27 @@ i {
   outline-offset: 2px;
 }
 
-.error {
-  position: absolute;
-  top: 100%;
-  right: 0;
-  margin: 4px 0 0;
-  white-space: nowrap;
+/* Resultado de la llamada al middleware */
+.tp-status {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 16px;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 12px;
+  user-select: text;
+}
+
+.tp-status.ok {
+  background: #e8f5f0;
+  color: #0b5a46;
+}
+
+.tp-status.error {
+  background: #fbeaea;
   color: #9b2c2c;
-  font-size: 11px;
+}
+
+.tp-status code {
+  font: 11px/1.2 Consolas, "Courier New", monospace;
 }

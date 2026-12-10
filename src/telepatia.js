@@ -1,8 +1,20 @@
 // Integración con el servicio de autorización del middleware (ms-telepatia-middleware):
 // POST /api-telepathy/v1/authorization → URL temporal de Telepatía para el evento clínico.
-// Los datos de prueba del body van quemados aquí a propósito; los headers con secretos van en el .env.
+// Todo va como constante a propósito (sin .env): URL, headers y body de prueba.
 
+// URL del middleware en dev (API Gateway). El navegador no puede llamarla directo (el middleware no responde CORS),
+// así que llama a la ruta relativa DEFAULT_API y el servidor del front (vite.config.js en local, server.mjs en el
+// contenedor) la reenvía a BACKEND_URL sin cambiarla.
+export const BACKEND_URL = 'https://0mca4l0lt4.execute-api.us-east-1.amazonaws.com/jvmiddleware'
 export const DEFAULT_API = '/api-telepathy/v1/authorization'
+
+// Headers del servicio de autorización.
+// X_API_KEY: la del consumidor "his" de dev; su SHA-256 debe estar en el parámetro api-keys del middleware.
+export const X_API_KEY = '3ba303976df72cf471f03ea9a285d8fcf803a371461553fdbe30e9fdab0db695'
+// API key del médico en Telepatía.
+export const DOCTOR_KEY = 'sk_prod_DOWbfjmaxH2kfoBpyuY8XBTmx4FcHSOy'
+// usuario|contraseña de la BD del HIS, ya cifrado (RSA-OAEP SHA-256, Base64) con la llave pública del middleware.
+export const USER_APP = 'Pn6k8tI5Jj3etmrzLy0eTwgmLYFozpf6tBBjnxPi4/I9Uf1OL72UeGGLexrGNGSiiRFmwr9reWAkRy+g0N6cW6j7sIgq9SwOTds+/CqbYHypHe8BNEOpjeTXXlTsF2wnZrUtgvpS7WPqesN361m7nsuTC/Koe4+L2KZa5Ui0dNALE3+tTj3BspTd3UZb5B5swWRfDOle72Ym5XBzUrwEUu/X+j1iJZERlq8NfHFBVMl6e21wmVhYhrTMjXVXWMOmnvBcpg2zvx6Zq2TOKgC215Q8itclEZ0eohdFGS1QCJv6IRFfcE9V6TC6nQ/4mMzqrB03JlFry7GonkwQjdvBIQ=='
 
 // Body completo del contrato (AuthorizationRequestDto), con los datos de prueba del HIS. El backend rechaza campos que
 // no estén aquí.
@@ -32,11 +44,6 @@ export const AUTHORIZATION_BODY = {
 
 export const DOCTOR_NAME = 'Dr. García'
 
-// Headers X-API-Key, Doctor-Key y userApp: no van en el bundle. Los agrega el proxy del mismo origen (vite.config.js o
-// server.mjs) desde X_API_KEY, DOCTOR_KEY y USER_APP del .env, solo si la petición no los trae (el HIS puede enviarlos
-// en TELEPATIA_INIT). USER_APP es usuario|contraseña de la BD del HIS ya cifrado con la llave pública del middleware,
-// como lo envía el HIS: la contraseña nunca llega al navegador.
-
 const MAX_RETRIES = 2
 const MAX_RETRY_WAIT_SECONDS = 10
 
@@ -53,7 +60,7 @@ const MESSAGES = {
   UPSTREAM_TIMEOUT: 'Telepatía no respondió a tiempo',
   SERVICE_UNAVAILABLE: 'La base de datos del middleware no está disponible',
   INTERNAL_ERROR: 'Error interno del middleware',
-  NOT_FOUND: 'El middleware no tiene esa ruta: revisa apiUrl o SERVICE_URL',
+  NOT_FOUND: 'El middleware no tiene esa ruta: revisa BACKEND_URL y DEFAULT_API',
 }
 
 // Errores en los que el detalle del backend ayuda a corregir el dato.
@@ -96,13 +103,16 @@ const wait = (seconds) => new Promise((resolve) => setTimeout(resolve, seconds *
 /**
  * Pide la URL de Telepatía. Una operación usa la misma Idempotency-Key en todos sus reintentos: si el primero sigue en
  * curso (409), el middleware no está disponible (503) o Telepatía limita (429), se espera Retry-After y se reintenta.
- * X-API-Key, Doctor-Key y userApp los pone el proxy desde el .env, salvo que el HIS los envíe en headers.
+ * X-API-Key, Doctor-Key y userApp salen de las constantes, salvo que el HIS los envíe en headers.
  *
  * @returns {Promise<{requestId, consultationInternalId, redirectUrl, expiresAt, expiresIn, replayed, idempotencyKey}>}
  */
 export async function requestAuthorization({ apiUrl, body, headers = {} }) {
   const idempotencyKey = crypto.randomUUID()
   const requestHeaders = {
+    'X-API-Key': X_API_KEY,
+    'Doctor-Key': DOCTOR_KEY,
+    userApp: USER_APP,
     ...headers,
     'Content-Type': 'application/json',
     Accept: 'application/json',
