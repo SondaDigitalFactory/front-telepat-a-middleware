@@ -29,9 +29,9 @@ function readBody(req) {
   })
 }
 
-// El API Gateway publica /api-telepathy/...: se reenvía sin cambiar la ruta.
+// El gateway de dev pasa la ruta tal cual y el middleware atiende en /api/v1: /api/... se reenvía sin cambios.
 function rewriteApiPath(urlPath) {
-  return urlPath.startsWith('/api-telepathy/') ? urlPath : null
+  return urlPath.startsWith('/api/') ? urlPath : null
 }
 
 function buildUpstreamHeaders(req) {
@@ -132,5 +132,5 @@ const server = createServer(async (req, res) => {
 
 server.listen(PORT, () => {
   console.log(`[telepatia-mf] http://localhost:${PORT}`)
-  console.log(`[telepatia-mf] proxy /api-telepathy/* -> ${SERVICE_URL}/api-telepathy/*`)
+  console.log(`[telepatia-mf] proxy /api/* -> ${SERVICE_URL}/api/*`)
 })

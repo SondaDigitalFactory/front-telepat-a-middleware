@@ -1,20 +1,22 @@
 // Integración con el servicio de autorización del middleware (ms-telepatia-middleware):
-// POST /api-telepathy/v1/authorization → URL temporal de Telepatía para el evento clínico.
+// POST /api/v1/authorization → URL temporal de Telepatía para el evento clínico.
 // Todo va como constante a propósito (sin .env): URL, headers y body de prueba.
 
 // URL del middleware en dev (API Gateway). El navegador no puede llamarla directo (el middleware no responde CORS),
 // así que llama a la ruta relativa DEFAULT_API y el servidor del front (vite.config.js en local, server.mjs en el
-// contenedor) la reenvía a BACKEND_URL sin cambiarla.
+// contenedor) la reenvía sin cambios a BACKEND_URL: BACKEND_URL + /api/v1/authorization.
 export const BACKEND_URL = 'https://0mca4l0lt4.execute-api.us-east-1.amazonaws.com/jvmiddleware'
-export const DEFAULT_API = '/api-telepathy/v1/authorization'
+export const DEFAULT_API = '/api/v1/authorization'
 
 // Headers del servicio de autorización.
-// X_API_KEY: la del consumidor "his" de dev; su SHA-256 debe estar en el parámetro api-keys del middleware.
-export const X_API_KEY = '3ba303976df72cf471f03ea9a285d8fcf803a371461553fdbe30e9fdab0db695'
+// X_API_KEY: la de pruebas del consumidor "his" en dev.
+export const X_API_KEY = '21611cd29e2fda54767f98ec6b9fff90d305dbf5eccb35e9942a46b5dac752a5'
 // API key del médico en Telepatía.
 export const DOCTOR_KEY = 'sk_prod_DOWbfjmaxH2kfoBpyuY8XBTmx4FcHSOy'
-// usuario|contraseña de la BD del HIS, ya cifrado (RSA-OAEP SHA-256, Base64) con la llave pública del middleware.
-export const USER_APP = 'Pn6k8tI5Jj3etmrzLy0eTwgmLYFozpf6tBBjnxPi4/I9Uf1OL72UeGGLexrGNGSiiRFmwr9reWAkRy+g0N6cW6j7sIgq9SwOTds+/CqbYHypHe8BNEOpjeTXXlTsF2wnZrUtgvpS7WPqesN361m7nsuTC/Koe4+L2KZa5Ui0dNALE3+tTj3BspTd3UZb5B5swWRfDOle72Ym5XBzUrwEUu/X+j1iJZERlq8NfHFBVMl6e21wmVhYhrTMjXVXWMOmnvBcpg2zvx6Zq2TOKgC215Q8itclEZ0eohdFGS1QCJv6IRFfcE9V6TC6nQ/4mMzqrB03JlFry7GonkwQjdvBIQ=='
+// FSM04645:contraseña de la BD del HIS, ya cifrado (RSA-OAEP SHA-256, Base64) con la llave pública del middleware de dev.
+// Va con ':' porque dev todavía corre la versión anterior al cambio a '|'. Cuando se despliegue develop (con '|'),
+// cambiar por: 'qKYPqga3hV1nvcJz3n+xOok6zfS6xJNinBiKrQ08IrCXYtYRS8axOtcR8camCGJ9st+VzrqKSrP52MJFMVJtfJN/VRBD6NIkeFGaSe2wAvOH+dCXNY3VpiBtv9DA0aSfzNtBQkpDwtwAtGK5J9PPY0StNblzqNh+tlA2yZFY7C+glezfRuBKWigbTzEF0UHnGBBtJ/15iCQ9VOtSQLhmo7TjSDNGDI1DA0nc4IbpZeHJRYTwI5wV2GCpDqyAbL4wHgIcrRKw8YDbPshXGpTcngsIz87A3Jc/DuJPdREWq78DzAmY67xU7xZq3+IWaYcHvk+yo38kgwDIXcUZ5tro+A=='
+export const USER_APP = 'EiZgLc+UWmP0cMZxDTxyOA++hi8NbKNNf9ENM3y1uGeJfsECLRrBx9M5zUazHgqnXV3EP72G2lB7O095cVSb0e/sTlm4Y2Nw0UhKap4MgDT3P4cDroS6OBT7Ff7RXQu98DoTSK/56iDInQmxIEvRbIDBE4ilNUdbQhInwUeuQDvebu1vPZpHPntrMCeFv83oPZ/GBruTya6HkTZrRf7UbBxF1FsWVersyHWYdZSU7qolQexrOj0thjdK1M0IxbigVbLtDqu6Qf8GzjU3mk7KOnscoAAffYXflzWffBEGXeP2TixFmzlokSiM1Ha9wLaPCSMta/f/Das6lk3wWvhdIw=='
 
 // Body completo del contrato (AuthorizationRequestDto), con los datos de prueba del HIS. El backend rechaza campos que
 // no estén aquí.

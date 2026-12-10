@@ -9,8 +9,8 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     proxy: {
-      // El navegador llama a /api-telepathy/... (mismo origen, sin CORS) y Vite la reenvía igual a BACKEND_URL.
-      '/api-telepathy': {
+      // El navegador llama a /api/... (mismo origen, sin CORS) y Vite la reenvía igual a BACKEND_URL + /api/...
+      '/api/': {
         target: BACKEND_URL,
         changeOrigin: true,
         secure: true,
