@@ -13,10 +13,8 @@ export const DEFAULT_API = '/api/v1/authorization'
 export const X_API_KEY = '21611cd29e2fda54767f98ec6b9fff90d305dbf5eccb35e9942a46b5dac752a5'
 // API key del médico en Telepatía.
 export const DOCTOR_KEY = 'sk_prod_DOWbfjmaxH2kfoBpyuY8XBTmx4FcHSOy'
-// FSM04645:contraseña de la BD del HIS, ya cifrado (RSA-OAEP SHA-256, Base64) con la llave pública del middleware de dev.
-// Va con ':' porque dev todavía corre la versión anterior al cambio a '|'. Cuando se despliegue develop (con '|'),
-// cambiar por: 'qKYPqga3hV1nvcJz3n+xOok6zfS6xJNinBiKrQ08IrCXYtYRS8axOtcR8camCGJ9st+VzrqKSrP52MJFMVJtfJN/VRBD6NIkeFGaSe2wAvOH+dCXNY3VpiBtv9DA0aSfzNtBQkpDwtwAtGK5J9PPY0StNblzqNh+tlA2yZFY7C+glezfRuBKWigbTzEF0UHnGBBtJ/15iCQ9VOtSQLhmo7TjSDNGDI1DA0nc4IbpZeHJRYTwI5wV2GCpDqyAbL4wHgIcrRKw8YDbPshXGpTcngsIz87A3Jc/DuJPdREWq78DzAmY67xU7xZq3+IWaYcHvk+yo38kgwDIXcUZ5tro+A=='
-export const USER_APP = 'EiZgLc+UWmP0cMZxDTxyOA++hi8NbKNNf9ENM3y1uGeJfsECLRrBx9M5zUazHgqnXV3EP72G2lB7O095cVSb0e/sTlm4Y2Nw0UhKap4MgDT3P4cDroS6OBT7Ff7RXQu98DoTSK/56iDInQmxIEvRbIDBE4ilNUdbQhInwUeuQDvebu1vPZpHPntrMCeFv83oPZ/GBruTya6HkTZrRf7UbBxF1FsWVersyHWYdZSU7qolQexrOj0thjdK1M0IxbigVbLtDqu6Qf8GzjU3mk7KOnscoAAffYXflzWffBEGXeP2TixFmzlokSiM1Ha9wLaPCSMta/f/Das6lk3wWvhdIw=='
+// FSM04645|contraseña de la BD del HIS, ya cifrado (RSA-OAEP SHA-256, Base64) con la llave pública del middleware de dev.
+export const USER_APP = 'qKYPqga3hV1nvcJz3n+xOok6zfS6xJNinBiKrQ08IrCXYtYRS8axOtcR8camCGJ9st+VzrqKSrP52MJFMVJtfJN/VRBD6NIkeFGaSe2wAvOH+dCXNY3VpiBtv9DA0aSfzNtBQkpDwtwAtGK5J9PPY0StNblzqNh+tlA2yZFY7C+glezfRuBKWigbTzEF0UHnGBBtJ/15iCQ9VOtSQLhmo7TjSDNGDI1DA0nc4IbpZeHJRYTwI5wV2GCpDqyAbL4wHgIcrRKw8YDbPshXGpTcngsIz87A3Jc/DuJPdREWq78DzAmY67xU7xZq3+IWaYcHvk+yo38kgwDIXcUZ5tro+A=='
 
 // Body completo del contrato (AuthorizationRequestDto), con los datos de prueba del HIS. El backend rechaza campos que
 // no estén aquí.
