@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url'
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const DIST = join(__dirname, 'dist')
 const PORT = Number(process.env.PORT || 3000)
-const SERVICE_URL = (process.env.SERVICE_URL || 'http://localhost:8080').replace(/\/+$/, '')
+// Middleware en dev (API Gateway). Constante a propósito; es la misma BACKEND_URL de src/telepatia.js.
+const SERVICE_URL = 'https://0mca4l0lt4.execute-api.us-east-1.amazonaws.com/jvmiddleware'
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -28,12 +29,9 @@ function readBody(req) {
   })
 }
 
+// El gateway de dev pasa la ruta tal cual y el middleware atiende en /api/v1: /api/... se reenvía sin cambios.
 function rewriteApiPath(urlPath) {
-  if (urlPath.startsWith('/api-telepathy/')) {
-    return urlPath.replace(/^\/api-telepathy/, '/api')
-  }
-  if (urlPath.startsWith('/api/')) return urlPath
-  return null
+  return urlPath.startsWith('/api/') ? urlPath : null
 }
 
 function buildUpstreamHeaders(req) {
@@ -42,16 +40,12 @@ function buildUpstreamHeaders(req) {
     'Content-Type': req.headers['content-type'] || 'application/json',
   }
 
+  // X-API-Key, Doctor-Key y userApp llegan del navegador (constantes de src/telepatia.js).
   const pass = ['idempotency-key', 'doctor-key', 'userapp', 'x-api-key', 'x-correlation-id', 'authorization']
   for (const name of pass) {
     const value = req.headers[name]
     if (value) headers[name] = value
   }
-
-  // Secretos institucionales solo en el servidor (cluster / local). Nunca van al browser.
-  if (process.env.X_API_KEY && !headers['x-api-key']) headers['x-api-key'] = process.env.X_API_KEY
-  if (process.env.DOCTOR_KEY && !headers['doctor-key']) headers['doctor-key'] = process.env.DOCTOR_KEY
-  if (process.env.USER_APP && !headers.userapp) headers.userapp = process.env.USER_APP
 
   return headers
 }
@@ -138,5 +132,5 @@ const server = createServer(async (req, res) => {
 
 server.listen(PORT, () => {
   console.log(`[telepatia-mf] http://localhost:${PORT}`)
-  console.log(`[telepatia-mf] proxy -> ${SERVICE_URL} (/api-telepathy/* => /api/*)`)
+  console.log(`[telepatia-mf] proxy /api/* -> ${SERVICE_URL}/api/*`)
 })

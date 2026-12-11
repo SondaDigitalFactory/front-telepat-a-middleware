@@ -1,11 +1,6 @@
 import { useEffect, useState } from 'react'
 import './styles.css'
-
-const DEFAULT_API = '/api-telepathy/v1/authorization'
-
-function text(value) {
-  return value == null ? '' : String(value).trim()
-}
+import { AUTHORIZATION_BODY, DEFAULT_API, DOCTOR_NAME, requestAuthorization } from './telepatia'
 
 function assertHttpUrl(value, errorMessage) {
   let parsed
@@ -20,26 +15,18 @@ function assertHttpUrl(value, errorMessage) {
   return parsed.href
 }
 
-/** Misma origen: ruta relativa. Evita CORS en local y en AWS. */
-function resolveFetchUrl(value) {
-  const raw = text(value) || DEFAULT_API
-  if (raw.startsWith('/') && !raw.startsWith('//')) return raw
-  return assertHttpUrl(raw, 'La URL de la API no es válida.')
-}
-
-let configPromise
-function loadConfig() {
-  if (!configPromise) {
-    configPromise = fetch('./config.json', { cache: 'no-store' })
-      .then((res) => (res.ok ? res.json() : {}))
-      .catch(() => ({}))
+/** La ventana se abre en el clic (si no, el navegador la bloquea) y recibe la URL cuando llega. */
+function openPlaceholder() {
+  const popup = window.open('about:blank', '_blank')
+  if (popup && !popup.closed) {
+    try {
+      popup.document.write('<!doctype html><title>Telepatía</title><p style="font-family:sans-serif">Abriendo Telepatía…</p>')
+      popup.document.close()
+    } catch {
+      /* si el navegador no entrega la ventana, se reintenta al recibir la URL */
+    }
   }
-  return configPromise
-}
-
-async function resolveApi() {
-  const config = await loadConfig()
-  return text(config.apiUrl) || DEFAULT_API
+  return popup
 }
 
 function openInBrowser(popup, url) {
@@ -71,6 +58,59 @@ function openInBrowser(popup, url) {
     return
   }
   ;(window.top || window).location.assign(url)
+}
+
+function formatTime(iso) {
+  const date = new Date(iso)
+  return Number.isNaN(date.getTime()) ? '' : date.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })
+}
+
+/**
+ * Estado de la integración: body quemado (o el que mande el HIS por postMessage), llamada al middleware y resultado.
+ */
+function useTelepatia() {
+  const [hisBody, setHisBody] = useState(null)
+  const [hisHeaders, setHisHeaders] = useState(null)
+  const [status, setStatus] = useState('idle')
+  const [result, setResult] = useState(null)
+  const [error, setError] = useState(null)
+
+  useEffect(() => {
+    const onMessage = (event) => {
+      const data = event.data
+      if (!data || data.type !== 'TELEPATIA_INIT') return
+      const { type, headers, ...payload } = data
+      setHisBody(Object.keys(payload).length ? payload : null)
+      setHisHeaders(headers ?? null)
+      setResult(null)
+      setError(null)
+      setStatus('idle')
+    }
+    window.addEventListener('message', onMessage)
+    return () => window.removeEventListener('message', onMessage)
+  }, [])
+
+  const body = hisBody ?? AUTHORIZATION_BODY
+
+  async function open() {
+    setError(null)
+    const popup = openPlaceholder()
+    setStatus('loading')
+
+    try {
+      const authorization = await requestAuthorization({ apiUrl: DEFAULT_API, body, headers: hisHeaders ?? {} })
+      openInBrowser(popup, assertHttpUrl(authorization.redirectUrl, 'redirectUrl no es una URL válida.'))
+      setResult(authorization)
+      setStatus('idle')
+    } catch (err) {
+      if (popup && !popup.closed) popup.close()
+      setResult(null)
+      setError(err instanceof Error ? err : new Error('No se pudo abrir Telepatía.'))
+      setStatus('error')
+    }
+  }
+
+  return { body, status, result, error, open }
 }
 
 function Stethoscope() {
@@ -156,6 +196,9 @@ function FakeButton({ icon, label, className = '', iconAfter = false }) {
 }
 
 export default function App() {
+  const telepatia = useTelepatia()
+  const { patient, historyId, eventId } = telepatia.body
+
   return (
     <div className="page">
       <header className="top">
@@ -163,12 +206,13 @@ export default function App() {
         <div className="patient">
           <strong>HISTORIA CLÍNICA AMBULATORIA</strong>
           <span>
-            Paciente: Juan Perez <i>|</i> DNI: 12345678 <i>|</i> Edad: 45 años <i>|</i> Sexo: Masculino
+            Paciente: {patient?.namePatient} <i>|</i> {patient?.idDocument}: {patient?.numDocument} <i>|</i> Edad: 45
+            años <i>|</i> Sexo: Masculino
           </span>
         </div>
         <div className="session">
           <span>
-            Centro: Hospital General <i>|</i> Usuario: Dr. García
+            Centro: Hospital General <i>|</i> Usuario: {DOCTOR_NAME}
           </span>
           <span className="logout">
             <Icon d={ICONS.logout} />
@@ -190,18 +234,20 @@ export default function App() {
           <label>Evento</label>
           <div className="event">
             <span className="globe" />
-            <FakeSelect value="Consulta Ambulatoria" />
+            <FakeSelect value={`Consulta Ambulatoria · ${historyId}-${eventId}`} />
           </div>
         </div>
         <div className="field grow">
           <label>Tratante</label>
-          <FakeSelect value="Dr. García" />
+          <FakeSelect value={DOCTOR_NAME} />
         </div>
         <div className="actions">
-          <TelepatiaButton />
+          <TelepatiaButton loading={telepatia.status === 'loading'} onClick={telepatia.open} />
           <FakeButton icon={ICONS.printer} label="Imprimir" />
         </div>
       </section>
+
+      <TelepatiaStatus result={telepatia.result} error={telepatia.error} />
 
       <main className="body">
         <aside className="side">
@@ -258,96 +304,45 @@ export default function App() {
   )
 }
 
-function TelepatiaButton() {
-  const [body, setBody] = useState(null)
-  const [headers, setHeaders] = useState(null)
-  const [status, setStatus] = useState('idle')
-  const [message, setMessage] = useState('')
-
-  useEffect(() => {
-    const onMessage = (event) => {
-      const data = event.data
-      if (!data || data.type !== 'TELEPATIA_INIT') return
-      const { type, headers: extraHeaders, ...payload } = data
-      setBody(payload)
-      setHeaders(extraHeaders ?? null)
-      setMessage('')
-      setStatus('idle')
-    }
-    window.addEventListener('message', onMessage)
-    return () => window.removeEventListener('message', onMessage)
-  }, [])
-
-  async function onClick() {
-    setMessage('')
-
-    const popup = window.open('about:blank', '_blank')
-    if (popup && !popup.closed) {
-      try {
-        popup.document.write('<!doctype html><title>Telepatía</title><p style="font-family:sans-serif">Abriendo Telepatía…</p>')
-        popup.document.close()
-      } catch {
-        /* si el navegador no entrega la ventana, se reintenta al recibir la URL */
-      }
-    }
-    setStatus('loading')
-
-    try {
-      const config = await loadConfig()
-      const apiUrl = resolveFetchUrl(await resolveApi())
-      const payload = { ...(body ?? config.body ?? {}) }
-      if (!payload.eventId) payload.eventId = String(Date.now())
-
-      // Solo Idempotency-Key y Content-Type salen del browser.
-      // X-API-Key / Doctor-Key / userApp los pone el proxy del mismo origen (Vite o server.mjs).
-      // Si el HIS manda headers por postMessage, también se reenvían.
-      const res = await fetch(apiUrl, {
-        method: 'POST',
-        headers: {
-          ...(config.headers ?? {}),
-          ...(headers ?? {}),
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          'Idempotency-Key': crypto.randomUUID(),
-        },
-        body: JSON.stringify(payload),
-      })
-
-      const data = await res.json().catch(() => null)
-      if (!res.ok) {
-        const detail = text(data?.detail || data?.message || data?.code || data?.error)
-        throw new Error(`La API respondió ${res.status}${detail ? `: ${detail}` : ''}.`)
-      }
-      const redirectUrl = text(data?.redirectUrl)
-      if (!redirectUrl) throw new Error('La API no envió redirectUrl.')
-
-      openInBrowser(popup, assertHttpUrl(redirectUrl, 'redirectUrl no es una URL válida.'))
-      setStatus('idle')
-    } catch (err) {
-      if (popup && !popup.closed) popup.close()
-      setStatus('error')
-      setMessage(err instanceof Error ? err.message : 'No se pudo abrir Telepatía.')
-    }
-  }
-
+function TelepatiaButton({ loading, onClick }) {
   return (
-    <div className="tp-wrap">
-      <button
-        type="button"
-        className="telepatia"
-        onClick={onClick}
-        disabled={status === 'loading'}
-        aria-busy={status === 'loading'}
-      >
-        <Stethoscope />
-        <span>{status === 'loading' ? 'Abriendo…' : 'Telepatía'}</span>
-        <OpenIcon />
-      </button>
-      {message ? (
-        <p className="error" role="alert">
-          {message}
-        </p>
-      ) : null}
+    <button type="button" className="telepatia" onClick={onClick} disabled={loading} aria-busy={loading}>
+      <Stethoscope />
+      <span>{loading ? 'Abriendo…' : 'Telepatía'}</span>
+      <OpenIcon />
+    </button>
+  )
+}
+
+/** Resultado de la última llamada: los ids de la consulta o el error con lo que pide soporte. */
+function TelepatiaStatus({ result, error }) {
+  if (error) {
+    return (
+      <div className="tp-status error" role="alert">
+        <strong>{error.message}</strong>
+        {error.code || error.correlationId ? (
+          <span>
+            {error.status ? `HTTP ${error.status}` : null}
+            {error.code ? <> · código <code>{error.code}</code></> : null}
+            {error.correlationId ? <> · correlationId <code>{error.correlationId}</code></> : null}
+          </span>
+        ) : null}
+      </div>
+    )
+  }
+  if (!result) return null
+
+  const expires = formatTime(result.expiresAt)
+  return (
+    <div className="tp-status ok" role="status">
+      <strong>
+        Telepatía abierta{result.replayed ? ' (respuesta reutilizada por idempotencia)' : ''}
+        {expires ? ` · el enlace vence a las ${expires}` : ''}
+      </strong>
+      <span>
+        consultationInternalId <code>{result.consultationInternalId || '—'}</code> · requestId{' '}
+        <code>{result.requestId || '—'}</code>
+      </span>
     </div>
   )
 }
