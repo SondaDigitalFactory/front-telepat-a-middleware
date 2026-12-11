@@ -6,7 +6,9 @@
 // así que llama a la ruta relativa DEFAULT_API y el servidor del front (vite.config.js en local, server.mjs en el
 // contenedor) la reenvía sin cambios a BACKEND_URL: BACKEND_URL + /api/v1/authorization.
 export const BACKEND_URL = 'https://0mca4l0lt4.execute-api.us-east-1.amazonaws.com/jvmiddleware'
-export const DEFAULT_API = '/api/v1/authorization'
+// Relativa a la página ("./"): detrás del API Gateway el front vive bajo un prefijo (p. ej. /jv-qa/jv-mfe-middleware/)
+// y una ruta absoluta (/api/...) iría a la raíz del dominio, fuera de ese prefijo, y respondería 404.
+export const DEFAULT_API = './api/v1/authorization'
 
 // Headers del servicio de autorización.
 // X_API_KEY: la de pruebas del consumidor "his" en dev.
